@@ -53,7 +53,7 @@ export default function ProfileModal() {
               exit={{ opacity: 0, scale: 0.94, y: 15 }}
               transition={{ type: "spring", damping: 28, stiffness: 300 }}
               className="pointer-events-auto w-full max-w-2xl bg-[#FAFAF8] text-near-black rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.4)] border border-near-black/10 overflow-hidden flex flex-col max-h-[90vh] relative"
-            >
+          >
               {/* Header Banner */}
               <div className="relative bg-near-black text-ivory p-6 md:p-10 flex items-end justify-between min-h-[180px] overflow-hidden">
                 <div className="absolute inset-0 z-0">
