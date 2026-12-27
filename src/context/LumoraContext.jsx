@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useRef } from "react";
+import { MotionConfig } from "framer-motion";
 
 const LumoraContext = createContext();
 
@@ -63,6 +64,7 @@ export function LumoraProvider({ children }) {
   const [activeOverlay, setActiveOverlay] = useState(null); // 'saved' | 'cart' | 'profile' | null
   const [toast, setToast] = useState(null);
   const [mounted, setMounted] = useState(false);
+  const toastTimerRef = useRef(null);
 
   // Load persistence
   useEffect(() => {
@@ -130,12 +132,27 @@ export function LumoraProvider({ children }) {
     };
   }, [activeOverlay]);
 
-  const showToast = (message, subtitle, iconType = "check") => {
-    setToast({ id: Date.now(), message, subtitle, iconType });
-    setTimeout(() => {
-      setToast((prev) => (prev?.message === message ? null : prev));
-    }, 3600);
+  const showToast = (message, subtitle, iconType = "check", options = {}) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast({ id: Date.now(), message, subtitle, iconType, ...options });
+    if (!options?.persist) {
+      toastTimerRef.current = setTimeout(() => {
+        setToast((prev) => (prev?.message === message ? null : prev));
+        toastTimerRef.current = null;
+      }, options?.duration || 4200);
+    }
   };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const isSaved = (bookId) => savedBooks.some((b) => b.id === bookId);
 
@@ -180,6 +197,7 @@ export function LumoraProvider({ children }) {
         },
       ];
     });
+    setActiveOverlay("cart");
     showToast("Added to Curated Bag", `${book.title} (x${qty})`, "cart");
   };
 
@@ -246,9 +264,10 @@ export function LumoraProvider({ children }) {
         closeOverlay: () => setActiveOverlay(null),
         toast,
         setToast,
+        showToast,
       }}
     >
-      {children}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </LumoraContext.Provider>
   );
 }

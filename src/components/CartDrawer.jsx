@@ -80,6 +80,7 @@ export default function CartDrawer() {
                 whileHover={{ rotate: 90 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={resetAndClose}
+                aria-label="Close shopping cart"
                 className="w-10 h-10 rounded-full border border-near-black/15 flex items-center justify-center text-near-black hover:bg-near-black hover:text-white transition-colors"
                 data-cursor="CLOSE"
               >
@@ -201,6 +202,7 @@ export default function CartDrawer() {
                               <div className="flex items-center border border-near-black/20 rounded-full overflow-hidden bg-white">
                                 <button
                                   onClick={() => updateCartQty(item.id, -1)}
+                                  aria-label={`Decrease quantity of ${item.title}`}
                                   className="w-7 h-7 flex items-center justify-center hover:bg-near-black/10 transition-colors"
                                 >
                                   <Minus size={11} />
@@ -210,6 +212,7 @@ export default function CartDrawer() {
                                 </span>
                                 <button
                                   onClick={() => updateCartQty(item.id, 1)}
+                                  aria-label={`Increase quantity of ${item.title}`}
                                   className="w-7 h-7 flex items-center justify-center hover:bg-near-black/10 transition-colors"
                                 >
                                   <Plus size={11} />
@@ -218,6 +221,7 @@ export default function CartDrawer() {
 
                               <button
                                 onClick={() => removeFromCart(item.id)}
+                                aria-label={`Remove ${item.title} from cart`}
                                 className="text-near-black/30 hover:text-red-500 p-1.5 transition-colors"
                                 title="Remove title"
                               >

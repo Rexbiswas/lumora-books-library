@@ -1,0 +1,238 @@
+import { connectDB } from "@backend/lib/db";
+import Book from "@backend/models/Book";
+
+function toSlug(title, externalId) {
+  const base = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+  return `${base}-${externalId}`;
+}
+
+export const INITIAL_LUMORA_BOOKS = [
+  {
+    externalId: "f1",
+    title: "The Name of the Wind",
+    author: "Patrick Rothfuss",
+    genre: "Fantasy",
+    moods: ["fantasy", "fiction"],
+    rating: 4.8,
+    price: 24,
+    coverImage: "https://images.unsplash.com/photo-1629196914283-cf2d5f3d4564?q=80&w=600&auto=format&fit=crop",
+    description: "Told in Kvothe's own voice, this is the tale of the magically gifted young man who grows to be the most notorious wizard.",
+    featured: false,
+    bestseller: true,
+  },
+  {
+    externalId: "f2",
+    title: "Mistborn",
+    author: "Brandon Sanderson",
+    genre: "Fantasy",
+    rating: 4.7,
+    price: 22,
+    coverImage: "https://images.unsplash.com/photo-1614544048536-0d28caf77f41?q=80&w=600&auto=format&fit=crop",
+    description: "A thousand years ago, the ash fell...",
+    featured: false,
+    bestseller: true,
+  },
+  {
+    externalId: "f3",
+    title: "The Way of Kings",
+    author: "Brandon Sanderson",
+    genre: "Fantasy",
+    rating: 4.9,
+    price: 28,
+    coverImage: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=600&auto=format&fit=crop",
+    description: "Roshar is a world of stone and storms. Uncanny tempests of incredible power sweep across the rocky terrain.",
+    featured: false,
+    bestseller: true,
+  },
+  {
+    externalId: "f4",
+    title: "A Game of Thrones",
+    author: "George R.R. Martin",
+    genre: "Fantasy",
+    rating: 4.6,
+    price: 24,
+    coverImage: "https://images.unsplash.com/photo-1599839619722-39751411ea63?q=80&w=600&auto=format&fit=crop",
+    description: "Winter is coming...",
+    featured: false,
+    bestseller: true,
+  },
+  {
+    externalId: "f5",
+    title: "The Hobbit",
+    author: "J.R.R. Tolkien",
+    genre: "Fantasy",
+    rating: 4.8,
+    price: 24,
+    coverImage: "https://images.unsplash.com/photo-1605806616949-1e87b487bc2a?q=80&w=600&auto=format&fit=crop",
+    description: "A great modern classic...",
+    featured: false,
+    bestseller: true,
+  },
+  {
+    externalId: "f6",
+    title: "The Lies of Locke Lamora",
+    author: "Scott Lynch",
+    genre: "Fantasy",
+    rating: 4.5,
+    price: 24,
+    coverImage: "https://images.unsplash.com/photo-1585822765363-dcb5b5c9d64a?q=80&w=600&auto=format&fit=crop",
+    description: "An orphan's life is harsh...",
+    featured: false,
+    bestseller: false,
+  },
+  {
+    externalId: "f7",
+    title: "The Fifth Season",
+    author: "N.K. Jemisin",
+    genre: "Fantasy",
+    rating: 4.7,
+    price: 24,
+    coverImage: "https://images.unsplash.com/photo-1626080308314-d8a43615fbb1?q=80&w=600&auto=format&fit=crop",
+    description: "This is the way the world ends...",
+    featured: false,
+    bestseller: false,
+  },
+  {
+    externalId: "f8",
+    title: "The Blade Itself",
+    author: "Joe Abercrombie",
+    genre: "Fantasy",
+    rating: 4.4,
+    price: 24,
+    coverImage: "https://images.unsplash.com/photo-1598153346810-860daa814c4b?q=80&w=600&auto=format&fit=crop",
+    description: "Logen Ninefingers...",
+    featured: false,
+    bestseller: false,
+  },
+  {
+    externalId: "1",
+    title: "The Silent Patient",
+    author: "Alex Michaelides",
+    genre: "Thriller",
+    moods: ["mystery", "fiction"],
+    rating: 4.5,
+    price: 24,
+    coverImage: "https://images.unsplash.com/photo-1587876931567-564ce588bfbd?q=80&w=600&auto=format&fit=crop",
+    description: "A shocking psychological thriller...",
+    featured: true,
+    bestseller: true,
+  },
+  {
+    externalId: "2",
+    title: "Atomic Habits",
+    author: "James Clear",
+    genre: "Self-Help",
+    moods: ["self-growth", "philosophy"],
+    rating: 4.8,
+    price: 24,
+    coverImage: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?q=80&w=600&auto=format&fit=crop",
+    description: "No matter your goals...",
+    featured: true,
+    bestseller: true,
+  },
+  {
+    externalId: "3",
+    title: "Project Hail Mary",
+    author: "Andy Weir",
+    genre: "Sci-Fi",
+    moods: ["science", "fantasy", "fiction"],
+    rating: 4.9,
+    price: 24,
+    coverImage: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=600&auto=format&fit=crop",
+    description: "A lone astronaut must save the earth...",
+    featured: true,
+    bestseller: true,
+  },
+  {
+    externalId: "4",
+    title: "The Midnight Library",
+    author: "Matt Haig",
+    genre: "Fiction",
+    moods: ["fiction", "philosophy", "self-growth"],
+    rating: 4.6,
+    price: 24,
+    coverImage: "https://images.unsplash.com/photo-1505664194779-8beaceb93744?q=80&w=600&auto=format&fit=crop",
+    description: "Between life and death there is a library.",
+    featured: true,
+    bestseller: true,
+  },
+  {
+    externalId: "5",
+    title: "Dune",
+    author: "Frank Herbert",
+    genre: "Sci-Fi",
+    rating: 4.7,
+    price: 24,
+    coverImage: "https://images.unsplash.com/photo-1547826039-bfc35e0f1ea8?q=80&w=600&auto=format&fit=crop",
+    description: "A stunning blend of adventure and mysticism...",
+    featured: true,
+    bestseller: true,
+  },
+  {
+    externalId: "6",
+    title: "1984",
+    author: "George Orwell",
+    genre: "Classics",
+    rating: 4.8,
+    price: 24,
+    coverImage: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop",
+    description: "Among the seminal texts of the 20th century.",
+    featured: true,
+    bestseller: true,
+  },
+  {
+    externalId: "7",
+    title: "Sapiens",
+    author: "Yuval Noah Harari",
+    genre: "History",
+    moods: ["science", "biography", "philosophy"],
+    rating: 4.6,
+    price: 24,
+    coverImage: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=600&auto=format&fit=crop",
+    description: "A brief history of humankind.",
+    featured: true,
+    bestseller: true,
+  },
+  {
+    externalId: "8",
+    title: "Ikigai",
+    author: "Héctor García",
+    genre: "Philosophy",
+    moods: ["philosophy", "self-growth"],
+    rating: 4.5,
+    price: 24,
+    coverImage: "https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?q=80&w=600&auto=format&fit=crop",
+    description: "The Japanese secret to a long and happy life.",
+    featured: true,
+    bestseller: true,
+  },
+];
+
+export async function seedInitialBooks() {
+  await connectDB();
+
+  const operations = INITIAL_LUMORA_BOOKS.map((book) => {
+    const slug = toSlug(book.title, book.externalId);
+    return {
+      updateOne: {
+        filter: { externalId: book.externalId },
+        update: {
+          $setOnInsert: {
+            ...book,
+            slug,
+          },
+        },
+        upsert: true,
+      },
+    };
+  });
+
+  const result = await Book.bulkWrite(operations);
+  return {
+    insertedCount: result.upsertedCount || 0,
+    totalSeedItems: INITIAL_LUMORA_BOOKS.length,
+  };
+}

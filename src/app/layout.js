@@ -1,5 +1,7 @@
 import { Inter, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
+import "swiper/css";
+import "swiper/css/effect-coverflow";
 import Navbar from "@/components/Navbar";
 import Cursor from "@/components/Cursor";
 import { LumoraProvider } from "@/context/LumoraContext";
