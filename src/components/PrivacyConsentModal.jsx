@@ -38,9 +38,9 @@ export default function PrivacyConsentModal({ isReady, onComplete }) {
     try {
       const existing = localStorage.getItem(STORAGE_KEY);
       if (existing) {
+        triggerWelcomeToast();
         onComplete?.();
-        const t = setTimeout(() => triggerWelcomeToast(), 450);
-        return () => clearTimeout(t);
+        return;
       }
     } catch {
       // If storage is unavailable, still show consent once
@@ -86,8 +86,8 @@ export default function PrivacyConsentModal({ isReady, onComplete }) {
       // Ignore storage write errors
     }
     setVisible(false);
+    triggerWelcomeToast();
     onComplete?.();
-    setTimeout(() => triggerWelcomeToast(), 350);
   };
 
   const handleRefuse = () => {

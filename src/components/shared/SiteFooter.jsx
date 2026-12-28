@@ -172,7 +172,7 @@ export default function SiteFooter() {
       {/* Minimal Bottom Bar */}
       <div className="relative z-10 mt-5 sm:mt-8 pt-4 flex items-center justify-between font-sans text-[9px] sm:text-[10px] uppercase tracking-[0.18em] sm:tracking-[0.2em] text-ivory/35">
         <span>© {new Date().getFullYear()} Lumora</span>
-
+        <span>Authored By Rishi Biswas</span>
         <button
           type="button"
           onClick={handleBackToTop}

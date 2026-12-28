@@ -10,11 +10,13 @@ import {
   prefersReducedMotion,
   waitForFontsReady,
 } from "@/lib/animation";
+import { useLumora } from "@/context/LumoraContext";
 import HeroBook from "./HeroBook";
 import LoadingScreen from "./LoadingScreen";
 import PrivacyConsentModal from "./PrivacyConsentModal";
 
 export default function Hero() {
+  const { setIsIntroBlocking } = useLumora();
   const containerRef = useRef(null);
   const heroProgressRef = useRef(0);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -22,6 +24,11 @@ export default function Hero() {
   const handleLoadComplete = useCallback(() => setIsLoaded(true), []);
   const handleConsentComplete = useCallback(() => setIsConsentResolved(true), []);
   const isSiteReady = isLoaded && isConsentResolved;
+
+  useEffect(() => {
+    setIsIntroBlocking(!isSiteReady);
+    return () => setIsIntroBlocking(false);
+  }, [isSiteReady, setIsIntroBlocking]);
 
   useEffect(() => {
     if (!isSiteReady) return;

@@ -3,6 +3,7 @@ import "./globals.css";
 import "swiper/css";
 import "swiper/css/effect-coverflow";
 import Navbar from "@/components/Navbar";
+import FloatingMobileNav from "@/components/navigation/FloatingMobileNav";
 import Cursor from "@/components/Cursor";
 import { LumoraProvider } from "@/context/LumoraContext";
 import SavedBooksDrawer from "@/components/SavedBooksDrawer";
@@ -36,6 +37,7 @@ export default function RootLayout({ children }) {
         <LumoraProvider>
           <Cursor />
           <Navbar />
+          <FloatingMobileNav />
           {children}
           <SavedBooksDrawer />
           <CartDrawer />

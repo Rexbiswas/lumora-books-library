@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { MotionConfig } from "framer-motion";
 
 const LumoraContext = createContext();
@@ -58,11 +59,13 @@ const INITIAL_PROFILE = {
 };
 
 export function LumoraProvider({ children }) {
+  const pathname = usePathname();
   const [savedBooks, setSavedBooks] = useState([]);
   const [cart, setCart] = useState([]);
   const [profile, setProfile] = useState(INITIAL_PROFILE);
   const [activeOverlay, setActiveOverlay] = useState(null); // 'saved' | 'cart' | 'profile' | null
   const [toast, setToast] = useState(null);
+  const [isIntroBlocking, setIsIntroBlocking] = useState(() => pathname === "/");
   const [mounted, setMounted] = useState(false);
   const toastTimerRef = useRef(null);
 
@@ -265,6 +268,8 @@ export function LumoraProvider({ children }) {
         toast,
         setToast,
         showToast,
+        isIntroBlocking,
+        setIsIntroBlocking,
       }}
     >
       <MotionConfig reducedMotion="user">{children}</MotionConfig>
