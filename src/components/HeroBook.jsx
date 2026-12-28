@@ -168,9 +168,10 @@ export default function HeroBook({ progressRef }) {
   return (
     <div className="absolute inset-0 z-0 pointer-events-none">
       <Canvas
-        dpr={isTouch ? [1, 1.5] : [1, 2]}
+        dpr={isTouch ? [1, 1.25] : [1, 2]}
         gl={{
-          antialias: true,
+          antialias: !isTouch,
+          powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 0.9,
         }}
@@ -209,6 +210,8 @@ export default function HeroBook({ progressRef }) {
           scale={18}
           blur={2}
           far={4.5}
+          resolution={isTouch ? 256 : 512}
+          frames={isTouch ? 1 : Infinity}
         />
       </Canvas>
     </div>

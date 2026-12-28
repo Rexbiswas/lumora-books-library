@@ -102,8 +102,39 @@ export default function Navbar() {
           </div>
 
           <motion.div className="flex w-1/3 justify-center" style={{ opacity: logoOpacity, pointerEvents: logoPointerEvents }}>
-            <Link href="/" className="font-serif text-2xl font-medium tracking-wide flex items-center gap-2 transition-transform duration-300 hover:scale-110 origin-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-near-black rounded-sm">
-              <span className="relative">
+            <Link href="/" aria-label="Lumora Home" className="font-serif text-2xl font-medium tracking-wide flex items-center gap-2 transition-transform duration-300 hover:scale-110 origin-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-near-black rounded-sm">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 100 100"
+                className="w-8 h-8 lg:hidden"
+                aria-hidden="true"
+              >
+                <path
+                  d="M25 70 C 25 70, 45 75, 50 50 C 55 75, 75 70, 75 70"
+                  fill="none"
+                  stroke="#1c1c1c"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M25 35 C 25 35, 45 40, 50 15 C 55 40, 75 35, 75 35"
+                  fill="none"
+                  stroke="#1c1c1c"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                />
+                <line
+                  x1="50"
+                  y1="15"
+                  x2="50"
+                  y2="85"
+                  stroke="#1c1c1c"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                />
+                <circle cx="75" cy="25" r="4" fill="#1c1c1c" />
+              </svg>
+              <span className="relative hidden lg:inline">
                 Lumora
               </span>
             </Link>

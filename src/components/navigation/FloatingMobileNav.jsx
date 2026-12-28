@@ -36,6 +36,7 @@ export default function FloatingMobileNav() {
   const { openOverlay, activeOverlay, cartCount, savedCount, toast, isIntroBlocking } = useLumora();
 
   const [sheetOpenPath, setSheetOpenPath] = useState(null);
+  const [isScrolled, setIsScrolled] = useState(false);
   const sheetOpen = sheetOpenPath === pathname;
 
   const navRef = useRef(null);
@@ -45,6 +46,18 @@ export default function FloatingMobileNav() {
 
   const shouldHideCapsule =
     Boolean(toast) || Boolean(activeOverlay) || isIntroBlocking;
+
+  // Lightweight scroll threshold check for mobile top-left logo circular pill
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onScroll = () => {
+      const scrolled = window.scrollY > 24;
+      setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // If focus is inside the floating capsule when a toast/overlay appears, blur it cleanly
   useEffect(() => {
@@ -129,20 +142,23 @@ export default function FloatingMobileNav() {
             style={{ top: "max(0.85rem, env(safe-area-inset-top))" }}
             className="fixed inset-x-0 z-50 px-4 flex items-center justify-between pointer-events-none md:hidden"
           >
-            {/* Left: Lumora Brand Mark */}
+            {/* Left: Lumora Brand Mark (circular background appears while scrolling) */}
             <Link
               href="/"
               onClick={closeSheet}
               aria-label="Lumora Home"
-              className="pointer-events-auto w-10 h-10 rounded-xl overflow-hidden shadow-sm border border-near-black/10 bg-[#f8f8f6] flex items-center justify-center active:scale-95 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-near-black"
+              className={`pointer-events-auto w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-near-black ${
+                isScrolled
+                  ? "bg-white/95 border border-near-black/15 shadow-sm"
+                  : "bg-transparent border border-transparent"
+              }`}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 100 100"
-                className="w-full h-full"
+                className="w-6 h-6"
                 aria-hidden="true"
               >
-                <rect width="100" height="100" rx="20" fill="#f8f8f6" />
                 <path
                   d="M25 70 C 25 70, 45 75, 50 50 C 55 75, 75 70, 75 70"
                   fill="none"
@@ -183,7 +199,7 @@ export default function FloatingMobileNav() {
                   ? `Open saved books (${savedCount} saved)`
                   : "Open saved books"
               }
-              className="pointer-events-auto relative w-10 h-10 rounded-full bg-white/90 backdrop-blur-md border border-near-black/15 text-near-black shadow-sm flex items-center justify-center hover:bg-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-near-black"
+              className="pointer-events-auto relative w-9 h-9 rounded-full bg-white/95 border border-near-black/15 text-near-black shadow-sm flex items-center justify-center hover:bg-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-near-black"
             >
               <Bookmark
                 size={18}
@@ -221,10 +237,10 @@ export default function FloatingMobileNav() {
             <nav
               aria-label="Mobile navigation"
               style={{
-                backdropFilter: "blur(24px) saturate(160%)",
-                WebkitBackdropFilter: "blur(24px) saturate(160%)",
+                backdropFilter: "blur(12px)",
+                WebkitBackdropFilter: "blur(12px)",
               }}
-              className="pointer-events-auto relative w-[272px] max-w-[88vw] h-[56px] rounded-full bg-[rgba(26,26,25,0.9)] supports-[backdrop-filter]:bg-[rgba(26,26,25,0.74)] border border-white/15 shadow-[0_18px_42px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)] px-3 grid grid-cols-3 items-center"
+              className="pointer-events-auto relative w-[272px] max-w-[88vw] h-[56px] rounded-full bg-[rgba(26,26,25,0.92)] supports-[backdrop-filter]:bg-[rgba(26,26,25,0.78)] border border-white/15 shadow-[0_14px_32px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.14)] px-3 grid grid-cols-3 items-center"
             >
               {/* Left: Profile */}
               <div className="flex items-center justify-center">
@@ -252,14 +268,10 @@ export default function FloatingMobileNav() {
                   aria-expanded={sheetOpen}
                   aria-controls="lumora-mobile-sheet"
                   aria-label={sheetOpen ? "Close navigation menu" : "Open navigation menu"}
-                  style={{
-                    backdropFilter: "blur(24px) saturate(160%)",
-                    WebkitBackdropFilter: "blur(24px) saturate(160%)",
-                  }}
-                  className={`relative -my-2 w-[66px] h-[66px] rounded-full flex items-center justify-center transition-colors border shadow-[0_12px_28px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6dfd3] ${
+                  className={`relative -my-2 w-[66px] h-[66px] rounded-full flex items-center justify-center transition-colors border shadow-[0_10px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6dfd3] ${
                     sheetOpen
                       ? "bg-[#e6dfd3] text-[#111111] border-white/40"
-                      : "bg-[rgba(42,42,40,0.94)] supports-[backdrop-filter]:bg-[rgba(52,52,49,0.82)] text-ivory border-white/25 hover:bg-[rgba(62,62,58,0.88)]"
+                      : "bg-[rgba(46,46,43,0.96)] text-ivory border-white/25 hover:bg-[rgba(62,62,58,0.96)]"
                   }`}
                 >
                   {/* Concentric inner frosted ring */}
@@ -332,7 +344,7 @@ export default function FloatingMobileNav() {
               transition={{ duration: reducedMotion ? 0.12 : 0.28 }}
               onClick={closeSheet}
               aria-hidden="true"
-              className="fixed inset-0 z-[95] bg-black/45 backdrop-blur-[2px] md:hidden"
+              className="fixed inset-0 z-[95] bg-black/50 md:hidden"
             />
 
             {/* Sheet Panel */}
@@ -358,11 +370,11 @@ export default function FloatingMobileNav() {
                 }
               }}
               style={{
-                backdropFilter: "blur(28px) saturate(160%)",
-                WebkitBackdropFilter: "blur(28px) saturate(160%)",
+                backdropFilter: "blur(12px)",
+                WebkitBackdropFilter: "blur(12px)",
                 paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
               }}
-              className="fixed inset-x-0 bottom-0 z-[100] md:hidden max-h-[70dvh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-[rgba(26,26,25,0.92)] supports-[backdrop-filter]:bg-[rgba(26,26,25,0.8)] text-ivory border-t border-white/15 shadow-[0_-24px_64px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.14)] px-5 pt-3"
+              className="fixed inset-x-0 bottom-0 z-[100] md:hidden max-h-[70dvh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-[rgba(26,26,25,0.94)] supports-[backdrop-filter]:bg-[rgba(26,26,25,0.84)] text-ivory border-t border-white/15 shadow-[0_-20px_48px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.14)] px-5 pt-3"
             >
               {/* Top Drag Handle & Compact Close Button */}
               <div className="relative flex items-center justify-center mb-4 pt-0.5">
