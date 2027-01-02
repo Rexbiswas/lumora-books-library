@@ -14,14 +14,13 @@ export default function LuxuryToast() {
         {toast && (
           <motion.div
             key={toast.id}
-            initial={{ opacity: 0, y: 24, scale: 0.95, filter: "blur(8px)" }}
-            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+            initial={{ opacity: 0, y: 24, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{
               opacity: 0,
               y: 12,
               scale: 0.95,
-              filter: "blur(12px)",
-              transition: { duration: 0.32, ease: [0.16, 1, 0.3, 1] },
+              transition: { duration: 0.28, ease: [0.16, 1, 0.3, 1] },
             }}
             transition={{ type: "spring", stiffness: 380, damping: 30 }}
             className="pointer-events-auto w-full sm:w-[350px] bg-[#141413]/95 text-ivory backdrop-blur-xl border border-white/15 p-4 rounded-xl shadow-[0_24px_60px_rgba(0,0,0,0.45)]"

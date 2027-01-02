@@ -33,7 +33,7 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${inter.variable} ${cormorantGaramond.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans text-near-black bg-ivory overflow-x-hidden selection:bg-black/10">
+      <body className="min-h-full flex flex-col font-sans text-near-black bg-ivory overflow-x-hidden pb-28 md:pb-0 selection:bg-black/10">
         <LumoraProvider>
           <Cursor />
           <Navbar />

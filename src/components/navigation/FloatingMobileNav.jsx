@@ -33,7 +33,14 @@ export default function FloatingMobileNav() {
   const isHydrated = useIsHydrated();
   const reducedMotion = usePrefersReducedMotion();
   const pathname = usePathname();
-  const { openOverlay, activeOverlay, cartCount, savedCount, toast, isIntroBlocking } = useLumora();
+  const {
+    openOverlay,
+    activeOverlay,
+    cartCount,
+    savedCount,
+    toast,
+    isIntroBlocking,
+  } = useLumora();
 
   const [sheetOpenPath, setSheetOpenPath] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -47,6 +54,16 @@ export default function FloatingMobileNav() {
   const shouldHideCapsule =
     Boolean(toast) || Boolean(activeOverlay) || isIntroBlocking;
 
+  // Derive active tab inside the pill from overlay & current route
+  const activePillTab =
+    activeOverlay === "profile" || pathname === "/profile"
+      ? "profile"
+      : activeOverlay === "cart"
+        ? "cart"
+        : "menu";
+
+  const isBookmarkFilled = savedCount > 0 || activeOverlay === "saved" || pathname === "/saved-books";
+
   // Lightweight scroll threshold check for mobile top-left logo circular pill
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -59,7 +76,7 @@ export default function FloatingMobileNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // If focus is inside the floating capsule when a toast/overlay appears, blur it cleanly
+  // Blur focused capsule controls if hidden by toast/overlay
   useEffect(() => {
     if (!shouldHideCapsule || typeof document === "undefined") return;
     const activeEl = document.activeElement;
@@ -126,28 +143,31 @@ export default function FloatingMobileNav() {
     setSheetOpenPath(null);
   };
 
+  const lensTransition = reducedMotion
+    ? { duration: 0 }
+    : { type: "spring", stiffness: 380, damping: 30 };
+
   return (
     <>
-      {/* Mobile Top Bar: Brand Mark (Left) & Saved Books Bookmark (Right) */}
+      {/* Minimal Top-Left Brand Link on Mobile */}
       <AnimatePresence>
         {!isIntroBlocking && !activeOverlay && (
           <motion.div
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
             transition={{
-              duration: reducedMotion ? 0.14 : 0.34,
+              duration: reducedMotion ? 0.14 : 0.3,
               ease: MOTION_EASE.luxury,
             }}
             style={{ top: "max(0.85rem, env(safe-area-inset-top))" }}
-            className="fixed inset-x-0 z-50 px-4 flex items-center justify-between pointer-events-none md:hidden"
+            className="fixed left-4 z-50 md:hidden"
           >
-            {/* Left: Lumora Brand Mark (circular background appears while scrolling) */}
             <Link
               href="/"
               onClick={closeSheet}
               aria-label="Lumora Home"
-              className={`pointer-events-auto w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-near-black ${
+              className={`w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-near-black ${
                 isScrolled
                   ? "bg-white/95 border border-near-black/15 shadow-sm"
                   : "bg-transparent border border-transparent"
@@ -185,31 +205,141 @@ export default function FloatingMobileNav() {
                 <circle cx="75" cy="25" r="4" fill="#1c1c1c" />
               </svg>
             </Link>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-            {/* Right: Saved Books Bookmark */}
+      {/* Apple-Style Frosted Glass Floating Mobile Bar (320px - 767px) */}
+      <AnimatePresence>
+        {!shouldHideCapsule && (
+          <motion.div
+            ref={navRef}
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
+            transition={{
+              duration: reducedMotion ? 0.14 : 0.32,
+              ease: MOTION_EASE.luxury,
+            }}
+            style={{ bottom: "calc(28px + env(safe-area-inset-bottom))" }}
+            className="fixed inset-x-0 z-[90] flex items-center justify-center gap-3 px-4 pointer-events-none md:hidden"
+          >
+            {/* Primary 3-Tab Frosted Glass Pill */}
+            <nav
+              aria-label="Mobile navigation"
+              className="pointer-events-auto lumora-apple-glass rounded-full p-[3px] flex items-center"
+            >
+              {/* Left: Profile */}
+              <motion.button
+                type="button"
+                onClick={() => {
+                  closeSheet();
+                  openOverlay("profile");
+                }}
+                whileTap={reducedMotion ? undefined : { scale: 0.86 }}
+                aria-label="Open profile"
+                aria-current={pathname === "/profile" ? "page" : undefined}
+                className="relative w-[72px] h-[56px] rounded-full flex items-center justify-center text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                {activePillTab === "profile" && (
+                  <motion.span
+                    layoutId="mobile-nav-lens"
+                    transition={lensTransition}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full bg-white/20 border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]"
+                  />
+                )}
+                <User size={24} strokeWidth={1.7} className="relative z-10" />
+              </motion.button>
+
+              {/* Center: Menu */}
+              <motion.button
+                ref={menuButtonRef}
+                type="button"
+                onClick={toggleSheet}
+                whileTap={reducedMotion ? undefined : { scale: 0.86 }}
+                aria-expanded={sheetOpen}
+                aria-controls="lumora-mobile-sheet"
+                aria-label={sheetOpen ? "Close navigation menu" : "Open navigation menu"}
+                className="relative w-[72px] h-[56px] rounded-full flex items-center justify-center text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                {activePillTab === "menu" && (
+                  <motion.span
+                    layoutId="mobile-nav-lens"
+                    transition={lensTransition}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full bg-white/20 border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]"
+                  />
+                )}
+                <span className="relative z-10 flex items-center justify-center">
+                  {sheetOpen ? (
+                    <X size={24} strokeWidth={1.7} />
+                  ) : (
+                    <LayoutGrid size={24} strokeWidth={1.7} />
+                  )}
+                </span>
+              </motion.button>
+
+              {/* Right: Cart */}
+              <motion.button
+                type="button"
+                onClick={() => {
+                  closeSheet();
+                  openOverlay("cart");
+                }}
+                whileTap={reducedMotion ? undefined : { scale: 0.86 }}
+                aria-label={
+                  cartCount > 0
+                    ? `Open shopping cart (${cartCount} items)`
+                    : "Open shopping cart"
+                }
+                className="relative w-[72px] h-[56px] rounded-full flex items-center justify-center text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                {activePillTab === "cart" && (
+                  <motion.span
+                    layoutId="mobile-nav-lens"
+                    transition={lensTransition}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full bg-white/20 border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]"
+                  />
+                )}
+                <ShoppingBag size={24} strokeWidth={1.7} className="relative z-10" />
+                {cartCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-2.5 right-4 z-20 min-w-[16px] h-[16px] px-1 rounded-full bg-white text-[#1c1c22] font-sans text-[9px] font-bold flex items-center justify-center shadow-sm"
+                  >
+                    {cartCount}
+                  </span>
+                )}
+              </motion.button>
+            </nav>
+
+            {/* Separate 64px Circular Glass Bookmark Button (12px to the right) */}
             <motion.button
               type="button"
               onClick={() => {
                 closeSheet();
                 openOverlay("saved");
               }}
-              whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+              whileTap={reducedMotion ? undefined : { scale: 0.86 }}
               aria-label={
                 savedCount > 0
                   ? `Open saved books (${savedCount} saved)`
                   : "Open saved books"
               }
-              className="pointer-events-auto relative w-9 h-9 rounded-full bg-white/95 border border-near-black/15 text-near-black shadow-sm flex items-center justify-center hover:bg-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-near-black"
+              aria-pressed={isBookmarkFilled}
+              className="pointer-events-auto lumora-apple-glass relative w-[64px] h-[64px] rounded-full flex items-center justify-center text-white shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <Bookmark
-                size={18}
-                strokeWidth={1.6}
-                className={savedCount > 0 ? "fill-near-black" : ""}
+                size={24}
+                strokeWidth={1.7}
+                className={isBookmarkFilled ? "fill-white" : ""}
               />
               {savedCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-near-black text-ivory font-sans text-[9px] font-semibold flex items-center justify-center shadow-sm"
+                  className="absolute top-3 right-3 min-w-[16px] h-[16px] px-1 rounded-full bg-white text-[#1c1c22] font-sans text-[9px] font-bold flex items-center justify-center shadow-sm"
                 >
                   {savedCount}
                 </span>
@@ -219,147 +349,44 @@ export default function FloatingMobileNav() {
         )}
       </AnimatePresence>
 
-      {/* Frosted Glass Floating Mobile Capsule (320px - 767px) */}
-      <AnimatePresence>
-        {!shouldHideCapsule && (
-          <motion.div
-            ref={navRef}
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.96 }}
-            transition={{
-              duration: reducedMotion ? 0.14 : 0.34,
-              ease: MOTION_EASE.luxury,
-            }}
-            style={{ bottom: "max(1.1rem, env(safe-area-inset-bottom))" }}
-            className="fixed inset-x-0 z-[90] flex justify-center pointer-events-none md:hidden"
-          >
-            <nav
-              aria-label="Mobile navigation"
-              style={{
-                backdropFilter: "blur(12px)",
-                WebkitBackdropFilter: "blur(12px)",
-              }}
-              className="pointer-events-auto relative w-[272px] max-w-[88vw] h-[56px] rounded-full bg-[rgba(26,26,25,0.92)] supports-[backdrop-filter]:bg-[rgba(26,26,25,0.78)] border border-white/15 shadow-[0_14px_32px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.14)] px-3 grid grid-cols-3 items-center"
-            >
-              {/* Left: Profile */}
-              <div className="flex items-center justify-center">
-                <motion.button
-                  type="button"
-                  onClick={() => {
-                    closeSheet();
-                    openOverlay("profile");
-                  }}
-                  whileTap={reducedMotion ? undefined : { scale: 0.92 }}
-                  aria-label="Open profile"
-                  className="w-11 h-11 rounded-full flex items-center justify-center text-ivory/85 hover:text-ivory hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6dfd3]"
-                >
-                  <User size={20} strokeWidth={1.6} />
-                </motion.button>
-              </div>
-
-              {/* Center: Elevated Protruding Circular Orb */}
-              <div className="flex items-center justify-center">
-                <motion.button
-                  ref={menuButtonRef}
-                  type="button"
-                  onClick={toggleSheet}
-                  whileTap={reducedMotion ? undefined : { scale: 0.93 }}
-                  aria-expanded={sheetOpen}
-                  aria-controls="lumora-mobile-sheet"
-                  aria-label={sheetOpen ? "Close navigation menu" : "Open navigation menu"}
-                  className={`relative -my-2 w-[66px] h-[66px] rounded-full flex items-center justify-center transition-colors border shadow-[0_10px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6dfd3] ${
-                    sheetOpen
-                      ? "bg-[#e6dfd3] text-[#111111] border-white/40"
-                      : "bg-[rgba(46,46,43,0.96)] text-ivory border-white/25 hover:bg-[rgba(62,62,58,0.96)]"
-                  }`}
-                >
-                  {/* Concentric inner frosted ring */}
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-[5px] rounded-full border ${
-                      sheetOpen ? "border-black/15" : "border-white/25"
-                    }`}
-                  />
-                  <motion.span
-                    key={sheetOpen ? "close-icon" : "menu-icon"}
-                    initial={reducedMotion ? false : { rotate: -45, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    transition={{ duration: 0.2 }}
-                    className="relative flex items-center justify-center"
-                  >
-                    {sheetOpen ? (
-                      <X size={21} strokeWidth={1.7} />
-                    ) : (
-                      <LayoutGrid size={21} strokeWidth={1.6} />
-                    )}
-                  </motion.span>
-                </motion.button>
-              </div>
-
-              {/* Right: Cart */}
-              <div className="flex items-center justify-center">
-                <motion.button
-                  type="button"
-                  onClick={() => {
-                    closeSheet();
-                    openOverlay("cart");
-                  }}
-                  whileTap={reducedMotion ? undefined : { scale: 0.92 }}
-                  aria-label={
-                    cartCount > 0
-                      ? `Open shopping cart (${cartCount} items)`
-                      : "Open shopping cart"
-                  }
-                  className="relative w-11 h-11 rounded-full flex items-center justify-center text-ivory/85 hover:text-ivory hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6dfd3]"
-                >
-                  <ShoppingBag size={20} strokeWidth={1.6} />
-                  {cartCount > 0 && (
-                    <motion.span
-                      key={cartCount}
-                      initial={reducedMotion ? false : { scale: 0.6 }}
-                      animate={{ scale: 1 }}
-                      aria-hidden="true"
-                      className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#e6dfd3] text-[#111111] font-sans text-[9px] font-bold flex items-center justify-center shadow-sm"
-                    >
-                      {cartCount}
-                    </motion.span>
-                  )}
-                </motion.button>
-              </div>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Premium Animated Bottom Sheet */}
+      {/* Frosted Glass Bottom Sheet */}
       <AnimatePresence>
         {sheetOpen && (
           <>
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: reducedMotion ? 0.12 : 0.28 }}
+              transition={{ duration: reducedMotion ? 0.12 : 0.25 }}
               onClick={closeSheet}
               aria-hidden="true"
-              className="fixed inset-0 z-[95] bg-black/50 md:hidden"
+              className="fixed inset-0 z-[95] bg-black/45 md:hidden"
             />
 
-            {/* Sheet Panel */}
             <motion.div
               id="lumora-mobile-sheet"
               role="dialog"
               aria-modal="true"
               aria-label="Mobile site navigation"
-              initial={reducedMotion ? { opacity: 0 } : { y: "100%" }}
-              animate={reducedMotion ? { opacity: 1 } : { y: 0 }}
-              exit={reducedMotion ? { opacity: 0 } : { y: "100%" }}
+              initial={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 40, scale: 0.92 }
+              }
+              animate={
+                reducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 1, y: 0, scale: 1 }
+              }
+              exit={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 32, scale: 0.94 }
+              }
               transition={
                 reducedMotion
                   ? { duration: 0.14 }
-                  : { type: "spring", stiffness: 360, damping: 34 }
+                  : { type: "spring", stiffness: 340, damping: 30 }
               }
               drag={reducedMotion ? false : "y"}
               dragConstraints={{ top: 0, bottom: 0 }}
@@ -370,13 +397,11 @@ export default function FloatingMobileNav() {
                 }
               }}
               style={{
-                backdropFilter: "blur(12px)",
-                WebkitBackdropFilter: "blur(12px)",
+                transformOrigin: "50% 100%",
                 paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
               }}
-              className="fixed inset-x-0 bottom-0 z-[100] md:hidden max-h-[70dvh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-[rgba(26,26,25,0.94)] supports-[backdrop-filter]:bg-[rgba(26,26,25,0.84)] text-ivory border-t border-white/15 shadow-[0_-20px_48px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.14)] px-5 pt-3"
+              className="lumora-apple-glass fixed inset-x-0 bottom-0 z-[100] md:hidden max-h-[70dvh] overflow-y-auto overscroll-contain rounded-t-[28px] border-x-0 border-b-0 text-white px-5 pt-3"
             >
-              {/* Top Drag Handle & Compact Close Button */}
               <div className="relative flex items-center justify-center mb-4 pt-0.5">
                 <div className="w-9 h-1 rounded-full bg-white/30" />
                 <button
@@ -384,15 +409,14 @@ export default function FloatingMobileNav() {
                   type="button"
                   onClick={closeSheet}
                   aria-label="Close navigation sheet"
-                  className="absolute right-0 top-0 w-8 h-8 rounded-full bg-white/12 text-ivory/85 flex items-center justify-center hover:bg-white/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6dfd3]"
+                  className="absolute right-0 top-0 w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  <X size={15} strokeWidth={1.7} />
+                  <X size={16} strokeWidth={1.7} />
                 </button>
               </div>
 
-              {/* Navigation Links */}
               <nav aria-label="Primary mobile destinations" className="mt-2">
-                <ul className="divide-y divide-white/[0.08]">
+                <ul className="divide-y divide-white/10">
                   {SHEET_NAV_ITEMS.map((item, idx) => {
                     const Icon = item.icon;
                     const isActive = pathname === item.href;
@@ -403,7 +427,7 @@ export default function FloatingMobileNav() {
                         initial={reducedMotion ? false : { opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{
-                          duration: 0.28,
+                          duration: 0.25,
                           delay: reducedMotion ? 0 : 0.04 + idx * 0.04,
                           ease: MOTION_EASE.luxury,
                         }}
@@ -413,18 +437,14 @@ export default function FloatingMobileNav() {
                           href={item.href}
                           onClick={closeSheet}
                           aria-current={isActive ? "page" : undefined}
-                          className={`flex items-center gap-3.5 px-3.5 py-3 rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6dfd3] ${
+                          className={`flex items-center gap-3.5 px-3.5 py-3 rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                             isActive
-                              ? "bg-white/[0.11] border border-white/15 text-ivory"
-                              : "border border-transparent text-ivory/80 hover:bg-white/[0.06] hover:text-ivory"
+                              ? "bg-white/15 border border-white/20 text-white"
+                              : "border border-transparent text-white/80 hover:bg-white/10 hover:text-white"
                           }`}
                         >
-                          <Icon
-                            size={18}
-                            strokeWidth={1.6}
-                            className={isActive ? "text-ivory" : "text-ivory/75"}
-                          />
-                          <span className="font-sans text-[15px] tracking-wide font-normal">
+                          <Icon size={18} strokeWidth={1.7} />
+                          <span className="font-sans text-[15px] tracking-wide">
                             {item.label}
                           </span>
                         </Link>

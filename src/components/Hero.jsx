@@ -247,8 +247,8 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* 3D Object — offset below upper headline band */}
-          <div className="hero-book-wrapper absolute inset-x-0 top-[20%] bottom-[4%] md:top-[28%] md:bottom-[2%] z-20 pointer-events-none flex items-center justify-center">
+          {/* 3D Object — offset below upper headline band and clear of mobile bottom capsule */}
+          <div className="hero-book-wrapper absolute inset-x-0 top-[20%] bottom-[9%] sm:bottom-[6%] md:top-[28%] md:bottom-[2%] z-20 pointer-events-none flex items-center justify-center">
             <HeroBook progressRef={heroProgressRef} />
           </div>
 
